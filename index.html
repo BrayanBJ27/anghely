@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Anghely ❤️</title>
+<link rel="icon" href="foto.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  /* ====== CAMBIA SOLO ESTO ====== */
+  :root { --acento: #ff4d6d; }
+  /* ============================== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: #050505; color: #fff;
+    font-family: 'Poppins', sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.2rem; padding: 1.5rem 1rem; overflow-x: hidden;
+  }
+  h1 {
+    font-family: 'Dancing Script', cursive; font-size: clamp(2.4rem, 9vw, 3.6rem);
+    letter-spacing: 2px; text-shadow: 0 0 12px var(--acento);
+  }
+  h1 span { display: inline-block; opacity: 0; animation: aparece .6s forwards; }
+  h1 .corazon { animation: aparece .6s forwards, latido 1.2s 2s infinite; }
+
+  /* La letra dibuja la foto */
+  .retrato {
+    width: min(88vw, 420px); aspect-ratio: 348 / 487; overflow: hidden;
+    font-size: 7px; line-height: 5px; letter-spacing: -.3px; text-align: justify; font-weight: 600;
+    background: url("foto.jpg") center / cover no-repeat;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: brightness(.35); transition: filter 3s ease;
+  }
+  body.sonando .retrato { filter: brightness(1.15) saturate(1.2); }
+
+  .player {
+    width: min(88vw, 420px); padding: 1rem 1.2rem; border-radius: 14px;
+    background: rgba(255,255,255,.06); backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(255,77,109,.25);
+  }
+  .titulo { font-weight: 600; } .artista { font-size: .8rem; color: #aaa; }
+  .barra { height: 4px; background: #444; border-radius: 3px; margin: .8rem 0 .3rem; cursor: pointer; }
+  .progreso { height: 100%; width: 0; background: var(--acento); border-radius: 3px; }
+  .tiempos { display: flex; justify-content: space-between; font-size: .75rem; color: #aaa; }
+  .controles { display: flex; justify-content: center; gap: 2rem; margin-top: .6rem; }
+  .controles button {
+    background: none; border: 0; color: #fff; font-size: 1.4rem; cursor: pointer; opacity: .75;
+  }
+  .controles button:hover { opacity: 1; }
+  #play { font-size: 2rem; }
+
+  .mensaje {
+    font-family: 'Dancing Script', cursive; font-size: 1.5rem; text-align: center;
+    max-width: 420px; opacity: 0; transition: opacity 2s;
+  }
+  body.sonando .mensaje { opacity: 1; }
+  footer { font-size: .8rem; color: #888; }
+
+  .flotante {
+    position: fixed; bottom: -30px; pointer-events: none; color: var(--acento);
+    animation: sube linear forwards;
+  }
+  @keyframes aparece { to { opacity: 1; } }
+  @keyframes latido { 50% { transform: scale(1.3); } }
+  @keyframes sube { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+</style>
+</head>
+<body>
+  <h1 id="nombre"></h1>
+
+  <p class="retrato" id="letra"></p>
+
+  <div class="player">
+    <div class="titulo" id="cancion"></div>
+    <div class="artista" id="artista"></div>
+    <div class="barra" id="barra"><div class="progreso" id="progreso"></div></div>
+    <div class="tiempos"><span id="actual">0:00</span><span id="total">0:00</span></div>
+    <div class="controles">
+      <button id="atras" aria-label="Atrás 10s">↺</button>
+      <button id="play" aria-label="Reproducir">▶</button>
+      <button id="adelante" aria-label="Adelante 10s">↻</button>
+    </div>
+    <audio id="audio" src="cancion.mp3" preload="metadata"></audio>
+  </div>
+
+  <p class="mensaje" id="mensaje"></p>
+  <footer>Brayan BJ 😉</footer>
+
+<script>
+  // ====== CAMBIA SOLO ESTO ======
+  const NOMBRE  = "Anghely";
+  const CANCION = "Hecha Pa' Mí";
+  const ARTISTA = "Grupo Frontera";
+  const MENSAJE = "Gracias por existir, mi amor ❤️";
+  const LETRA   = `Pega aquí la letra de la canción`;
+  // ==============================
+
+  const $ = id => document.getElementById(id);
+  const audio = $("audio"), play = $("play");
+
+  // Nombre letra por letra
+  $("nombre").innerHTML = [...NOMBRE].map((c, i) =>
+    `<span style="animation-delay:${i * .15}s">${c}</span>`).join("") +
+    `<span class="corazon" style="animation-delay:${NOMBRE.length * .15}s">❤️</span>`;
+
+  $("cancion").textContent = CANCION;
+  $("artista").textContent = ARTISTA;
+  $("mensaje").textContent = MENSAJE;
+  const base = LETRA.replace(/\s+/g, " ") + " ";
+  $("letra").textContent = base.repeat(Math.ceil(12000 / base.length)); // llena el retrato
+
+  // Reproductor
+  const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  audio.onloadedmetadata = () => $("total").textContent = fmt(audio.duration);
+  audio.ontimeupdate = () => {
+    $("actual").textContent = fmt(audio.currentTime);
+    $("progreso").style.width = (audio.currentTime / audio.duration * 100 || 0) + "%";
+  };
+  audio.onplay  = () => { play.textContent = "❚❚"; document.body.classList.add("sonando"); };
+  audio.onpause = () => { play.textContent = "▶"; };
+  audio.onended = () => { play.textContent = "▶"; audio.currentTime = 0; };
+  play.onclick = () => audio.paused ? audio.play() : audio.pause();
+  $("atras").onclick    = () => audio.currentTime -= 10;
+  $("adelante").onclick = () => audio.currentTime += 10;
+  $("barra").onclick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
+  };
+
+  // Corazones flotando mientras suena
+  setInterval(() => {
+    if (audio.paused) return;
+    const h = document.createElement("span");
+    h.className = "flotante";
+    h.textContent = Math.random() < .5 ? "❤" : "♡";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = 14 + Math.random() * 20 + "px";
+    h.style.animationDuration = 5 + Math.random() * 4 + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 9000);
+  }, 400);
+</script>
+</body>
+</html>
