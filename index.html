@@ -80,7 +80,7 @@
       <button id="play" aria-label="Reproducir">▶</button>
       <button id="adelante" aria-label="Adelante 10s">↻</button>
     </div>
-    <audio id="audio" src="Grupo Frontera - Hecha Pa' Mí (Video Oficial).mp3" preload="metadata"></audio>
+    <audio id="audio" src="Grupo%20Frontera%20-%20Hecha%20Pa%27%20M%C3%AD%20(Video%20Oficial).mp3" preload="auto" autoplay loop></audio>
   </div>
 
   <p class="mensaje" id="mensaje"></p>
@@ -141,7 +141,8 @@ Le doy gracias a Dios porque me mandó lo que tanto pedía`;
   const base = LETRA.replace(/\s+/g, " ") + " ";
   $("letra").textContent = base.repeat(Math.ceil(12000 / base.length)); // llena el retrato
 
-  // Reproductor
+    // Reproductor
+  audio.loop = true; // bucle
   const fmt = s => isNaN(s) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   audio.onloadedmetadata = () => $("total").textContent = fmt(audio.duration);
   audio.ontimeupdate = () => {
@@ -150,14 +151,19 @@ Le doy gracias a Dios porque me mandó lo que tanto pedía`;
   };
   audio.onplay  = () => { play.textContent = "❚❚"; document.body.classList.add("sonando"); };
   audio.onpause = () => { play.textContent = "▶"; };
-  audio.onended = () => { play.textContent = "▶"; audio.currentTime = 0; };
-  play.onclick = () => audio.paused ? audio.play() : audio.pause();
+  play.onclick = e => { e.stopPropagation(); audio.paused ? audio.play() : audio.pause(); };
   $("atras").onclick    = () => audio.currentTime -= 10;
   $("adelante").onclick = () => audio.currentTime += 10;
   $("barra").onclick = e => {
     const r = e.currentTarget.getBoundingClientRect();
     audio.currentTime = (e.clientX - r.left) / r.width * audio.duration;
   };
+
+  // Autoplay: lo intenta al abrir; si el navegador lo bloquea, arranca al primer toque
+  audio.play().catch(() => {
+    const go = () => audio.play();
+    ["click", "touchstart", "keydown"].forEach(ev => addEventListener(ev, go, { once: true }));
+  });
 
   // Corazones flotando mientras suena
   setInterval(() => {
